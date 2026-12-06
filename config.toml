@@ -1,0 +1,88 @@
+# DCE-001 default configuration
+# This file is checked into git. Do NOT put secrets here.
+# Override values via environment variables or .env file.
+
+[model]
+# Device: cuda (fast, requires the optional GPU dependencies) | cpu
+device = "cuda"
+
+# Whisper model size: tiny | base | small | medium | large-v3 | turbo
+# - tiny/base:  fastest, lowest quality
+# - small:      recommended for 6GB GPU, good quality
+# - medium:     better quality, needs ~2GB VRAM
+# - large-v3:   best quality, needs ~3GB VRAM and is slow
+size = "turbo"
+
+# Optional local faster-whisper model directory. When omitted, `size` is used
+# as a model name and faster-whisper downloads/caches it on first use.
+path = "./models/turbo"
+
+# Optional CUDA root/bin directory. Usually unnecessary after `pip install .[gpu]`.
+# cuda_path = "./runtime/cuda"
+
+# Compute type: float16 (GPU fast) | int8 (CPU/small GPU) | int8_float16 (GPU int8)
+compute_type = "int8_float16"
+
+# VAD filter: filter out silence before transcription (recommended true)
+vad_filter = true
+
+# Beam search width: 1 is fastest; 5 may improve accuracy.
+beam_size = 1
+
+# Whether to use CPU int8 if CUDA model loading fails.
+allow_cpu_fallback = true
+
+[fetch]
+# HTTP timeout for Douyin API calls (seconds)
+timeout_seconds = 30
+
+# Number of retries on transient network errors (default 0; >0 risks rate limit)
+max_retries = 0
+
+# Optional processing limit. Omit/comment out for all videos.
+# max_items = 5
+
+[output]
+# Base output directory
+base_dir = "./output"
+
+# Subdirectory layout:
+#   - "by_creator": output/{creator_id}/...
+#   - "by_date":    output/{YYYY-MM}/{creator_id}/...
+#   - "flat":       output/...
+subdir_layout = "by_creator"
+
+[state]
+# State file location
+dir = "./state"
+
+# Per-task state file: {dir}/{task_id}.json
+# schema_version is locked; do not change without migration
+
+[log]
+# Log level: DEBUG | INFO | WARNING | ERROR
+level = "INFO"
+
+# Log file: ./logs/{task_id}.log (rolling by date)
+file_dir = "./logs"
+
+[deepseek]
+# DeepSeek API 配置 (api_key 从 .env 注入, 不写在这里)
+model = "deepseek-chat"
+max_tokens = 800
+temperature = 0.7
+
+[monitor]
+# 监控名单持久化文件
+monitor_file = "./state/monitors.json"
+
+# 已处理视频追踪文件
+seen_file = "./state/seen_videos.json"
+
+# 只处理最近 N 天内发布的视频。放宽到 3 天是为了容忍漏跑一两天，
+# 同时防止"未处理过"把所有历史视频都算成新视频。
+lookback_days = 3
+
+# 首次监控某博主（无任何已处理记录）时最多先处理几条；
+# 该博主其余可见的历史视频只登记为"已见"，不下载不转写（订阅从此刻开始）。
+first_run_limit = 1

@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0",
+  "project_id": "DCE-001",
+  "product_version": "DCE-001-A04",
+  "package_version": "0.4.0",
+  "tested_at": "2026-07-27",
+  "result": "PASS",
+  "checks": {
+    "automated_suite": {
+      "result": "PASS",
+      "passed": 139,
+      "failed": 0,
+      "skipped": 1
+    },
+    "environment_check": {
+      "result": "PASS",
+      "command": "python -m dce_001 --doctor",
+      "python": "3.13.1",
+      "faster_whisper": "1.2.1",
+      "ctranslate2": "4.8.1",
+      "device": "cuda",
+      "model_path": "models/turbo",
+      "cuda_runtime_source": ".venv/Lib/site-packages/nvidia"
+    },
+    "gpu_transcribe_probe": {
+      "result": "PASS",
+      "model": "turbo",
+      "compute_type": "int8_float16",
+      "beam_size": 1,
+      "native_exit_code": 0
+    },
+    "real_turbo_e2e": {
+      "result": "PASS",
+      "task_id": "20260727-094121-2f1c3375",
+      "items_total": 100,
+      "items_success": 100,
+      "items_failed": 0,
+      "average_seconds_per_item_approx": 44.9
+    },
+    "secret_handling": {
+      "result": "PASS",
+      "note": "Cookie remains in the ignored local .env and was not printed."
+    }
+  },
+  "environment_notes": [
+    "GPU dependencies are declared by the project extra named gpu.",
+    "Windows CUDA directories are discovered from the active virtual environment and prepended to the process PATH before CTranslate2 is imported.",
+    "The local Turbo model is selected explicitly through config.toml instead of a developer-specific hardcoded path."
+  ]
+}

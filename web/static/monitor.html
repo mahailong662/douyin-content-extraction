@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>监控管理 · DCE-001</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: { extend: {
+        fontFamily: {
+          sans: ['"Geist"', "system-ui", "sans-serif"],
+          mono: ['"Geist Mono"', '"JetBrains Mono"', "ui-monospace", "monospace"],
+        },
+        colors: {
+          bg: { base: "#0A0A0B", surface: "#111114", raised: "#1A1A1F", hover: "#22222A" },
+          border: { subtle: "rgba(255,255,255,0.06)", DEFAULT: "rgba(255,255,255,0.10)", strong: "rgba(255,255,255,0.16)" },
+          fg: { primary: "#E5E5E5", secondary: "#8A8A92", tertiary: "#52525B", inverse: "#0A0A0B" },
+          accent: { DEFAULT: "#5EEAD4", hover: "#2DD4BF", muted: "rgba(94, 234, 212, 0.12)" },
+          success: "#4ADE80", warning: "#FBBF24", danger: "#F87171",
+        },
+      }},
+    };
+  </script>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body class="bg-bg-base text-fg-primary min-h-screen">
+
+  <main class="relative min-h-screen overflow-hidden">
+    <div class="pointer-events-none absolute inset-0 grid-bg" aria-hidden></div>
+
+    <!-- Nav -->
+    <nav class="sticky top-0 z-50 border-b border-white/[0.06] bg-[#0A0A0B]/70 backdrop-blur-md">
+      <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
+        <a href="/" class="group flex items-center gap-3">
+          <div class="grid h-8 w-8 place-items-center rounded-md border border-white/10 bg-[#111114]"><span class="font-mono text-[13px] font-semibold text-accent">D</span></div>
+          <div class="flex items-baseline gap-2">
+            <span class="font-mono text-sm font-semibold tracking-tight text-fg-primary">DCE-001</span>
+            <span class="font-mono text-[11px] text-fg-tertiary">/ monitor</span>
+          </div>
+        </a>
+        <div class="flex items-center gap-3">
+          <span id="doctor-status" class="doctor-dot doctor-unknown" title="环境检查中..."></span>
+          <a href="/app" class="inline-flex h-9 items-center gap-1.5 rounded-md border border-white/10 bg-[#111114] px-3 text-sm text-fg-primary transition-colors hover:border-white/20">
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            返回工作台
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="mx-auto max-w-7xl px-6 py-10">
+      <!-- Add monitor card -->
+      <section class="rounded-xl border border-white/10 bg-[#111114] p-6 sm:p-8">
+        <div class="mb-2 font-mono text-xs uppercase tracking-widest text-accent">subscribe</div>
+        <h1 class="text-2xl font-semibold tracking-tight">添加监控</h1>
+        <p class="mt-1 text-sm text-fg-secondary">输入博主主页链接，加入监控列表。每天早上8点/晚上10点自动检查新视频。</p>
+
+        <div class="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <div class="lg:col-span-9">
+            <label class="font-mono text-[11px] uppercase tracking-widest text-fg-tertiary" for="monitor-url">博主主页链接</label>
+            <input
+              id="monitor-url"
+              type="text"
+              placeholder="https://www.douyin.com/user/MS4wLjABAAAA..."
+              class="mt-1 w-full rounded-md border border-white/10 bg-[#0A0A0B] px-3 py-2.5 font-mono text-sm text-fg-primary placeholder-fg-tertiary focus:border-accent/60 focus:outline-none focus:ring-1 focus:ring-accent/40"
+            />
+          </div>
+          <div class="flex items-end lg:col-span-3">
+            <button id="btn-add" class="w-full inline-flex h-11 items-center justify-center gap-2 rounded-md bg-accent px-5 text-sm font-semibold text-[#0A0A0B] transition-all hover:bg-accent-hover hover:shadow-[0_0_24px_-6px_rgba(94,234,212,0.5)] disabled:cursor-not-allowed disabled:opacity-50">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+              添加监控
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Monitor list -->
+      <section class="mt-6 rounded-xl border border-white/10 bg-[#111114] p-6 sm:p-8">
+        <div class="mb-4 flex items-center justify-between">
+          <div>
+            <div class="font-mono text-xs uppercase tracking-widest text-accent">monitored</div>
+            <h2 class="text-lg font-semibold tracking-tight">监控列表</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-run-now" class="inline-flex h-9 items-center gap-1.5 rounded-md border border-accent/40 bg-accent-muted px-3 text-sm text-accent transition-all hover:border-accent/60 disabled:cursor-not-allowed disabled:opacity-40">
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              立即扫描
+            </button>
+            <button id="btn-refresh-monitors" class="inline-flex h-9 items-center gap-1.5 rounded-md border border-white/10 bg-[#0A0A0B] px-3 text-sm text-fg-secondary transition-colors hover:text-fg-primary">
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5"/></svg>
+              刷新
+            </button>
+          </div>
+        </div>
+
+        <!-- Scan result area -->
+        <div id="scan-result" class="mb-4 hidden rounded-md border border-accent/20 bg-accent-muted p-4">
+          <div class="flex items-start gap-2">
+            <div class="mt-0.5 shrink-0 text-accent">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+            </div>
+            <div>
+              <div class="text-sm font-medium text-accent">扫描结果</div>
+              <pre id="scan-output" class="mt-1 max-h-48 overflow-y-auto font-mono text-[12px] text-fg-secondary whitespace-pre-wrap"></pre>
+            </div>
+          </div>
+        </div>
+
+        <ul id="monitor-list" class="space-y-2">
+          <li class="rounded-md border border-dashed border-white/10 bg-[#0A0A0B] p-6 text-center text-sm text-fg-tertiary">加载中...</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <script src="/app.js"></script>
+  <script>
+    (function () {
+      const { $, $$, api, refreshDoctor, toast, esc } = window.DCE;
+
+      // ---------- Add monitor ----------
+      $("#btn-add").onclick = async () => {
+        const url = $("#monitor-url").value.trim();
+        if (!url) { toast("请输入博主主页链接", "err"); return; }
+        $("#btn-add").disabled = true;
+        $("#btn-add").innerHTML = "添加中...";
+        try {
+          const res = await api("/api/monitor", {
+            method: "POST",
+            body: JSON.stringify({ url }),
+          });
+          toast(res.message || "已添加监控", "ok");
+          $("#monitor-url").value = "";
+          refreshMonitors();
+        } catch (e) {
+          toast(e.message, "err");
+        } finally {
+          $("#btn-add").disabled = false;
+          $("#btn-add").innerHTML = `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>添加监控`;
+        }
+      };
+
+      // ---------- Remove monitor ----------
+      window.removeMonitor = async (url) => {
+        if (!confirm("确定取消对该博主的监控？")) return;
+        try {
+          const res = await api(`/api/monitor?url=${encodeURIComponent(url)}`, {
+            method: "DELETE",
+          });
+          toast(res.message || "已取消监控", "ok");
+          refreshMonitors();
+        } catch (e) {
+          toast(e.message, "err");
+        }
+      };
+
+      // ---------- Run scan now ----------
+      $("#btn-run-now").onclick = async () => {
+        $("#btn-run-now").disabled = true;
+        $("#btn-run-now").innerHTML = "扫描中...";
+        $("#scan-result").classList.add("hidden");
+        try {
+          const res = await api("/api/monitor/run", {
+            method: "POST",
+          });
+          $("#scan-result").classList.remove("hidden");
+          const output = (res.output || []).join("\n");
+          $("#scan-output").textContent = output || "(无输出)";
+
+          const cls = res.ok ? "border-accent/20 bg-accent-muted" : "border-danger/20 bg-danger/10";
+          const textCls = res.ok ? "text-accent" : "text-danger";
+          const iconSvg = res.ok
+            ? `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`
+            : `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>`;
+
+          const infoEl = $("#scan-result").querySelector(".text-accent, .text-danger");
+          const iconEl = $("#scan-result").querySelector("svg").parentElement;
+          infoEl.className = `text-sm font-medium ${textCls}`;
+          infoEl.textContent = res.ok ? "扫描完成" : `扫描失败 (exit ${res.exit_code})`;
+
+          refreshMonitors();
+        } catch (e) {
+          $("#scan-result").classList.remove("hidden");
+          $("#scan-output").textContent = e.message;
+          toast(e.message, "err");
+        } finally {
+          $("#btn-run-now").disabled = false;
+          $("#btn-run-now").innerHTML = `<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>立即扫描`;
+        }
+      };
+
+      // ---------- Refresh list ----------
+      async function refreshMonitors() {
+        const host = $("#monitor-list");
+        try {
+          const items = await api("/api/monitor");
+          if (!items.length) {
+            host.innerHTML = `<li class="rounded-md border border-dashed border-white/10 bg-[#0A0A0B] p-6 text-center text-sm text-fg-tertiary">
+              <div class="mb-2 text-3xl opacity-30">🔭</div>
+              <div>暂无监控博主</div>
+              <div class="mt-1 text-xs">在上方输入博主主页链接，点击"添加监控"开始</div>
+            </li>`;
+            return;
+          }
+          host.innerHTML = items.map((m) => {
+            const lastCheck = m.last_checked_at
+              ? new Date(m.last_checked_at).toLocaleString("zh-CN", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })
+              : "从未检查";
+            const addedAt = m.added_at
+              ? new Date(m.added_at).toLocaleString("zh-CN", { month: "2-digit", day: "2-digit" })
+              : "—";
+            const urlEnc = encodeURIComponent(m.url);
+            return `<li class="rounded-md border border-white/[0.06] bg-[#0A0A0B] p-4 transition-colors hover:border-white/10">
+              <div class="flex items-start justify-between gap-4">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2">
+                    <div class="h-2 w-2 shrink-0 rounded-full bg-accent"></div>
+                    <span class="truncate font-mono text-sm text-fg-primary">${esc(m.sec_uid)}</span>
+                  </div>
+                  <div class="mt-1.5 flex flex-wrap items-center gap-3 font-mono text-[11px] text-fg-tertiary">
+                    <span>添加于 ${addedAt}</span>
+                    <span class="${m.last_checked_at ? 'text-fg-secondary' : 'text-warning'}">上次检查: ${lastCheck}</span>
+                  </div>
+                  <div class="mt-1 truncate text-[11px] text-fg-tertiary">
+                    ${esc(m.url).slice(0, 60)}${m.url.length > 60 ? "..." : ""}
+                  </div>
+                </div>
+                <button
+                  onclick="removeMonitor('${urlEnc.replace(/'/g, "\\'")}')"
+                  class="shrink-0 inline-flex h-8 items-center gap-1 rounded-md border border-danger/20 bg-danger/5 px-2.5 text-[11px] text-danger transition-colors hover:border-danger/40 hover:bg-danger/10"
+                >
+                  <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  取消监控
+                </button>
+              </div>
+            </li>`;
+          }).join("");
+        } catch (e) {
+          host.innerHTML = `<li class="rounded-md border border-danger/40 bg-danger/5 p-4 text-sm text-danger">加载失败: ${esc(e.message)}</li>`;
+        }
+      }
+
+      // ---------- Init ----------
+      $("#btn-refresh-monitors").onclick = refreshMonitors;
+      refreshDoctor();
+      setInterval(refreshDoctor, 30000);
+      refreshMonitors();
+
+      // Allow Enter key to submit
+      $("#monitor-url").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") $("#btn-add").click();
+      });
+    })();
+  </script>
+</body>
+</html>

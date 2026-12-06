@@ -1,0 +1,188 @@
+/* ==========================================================================
+   DCE-001 UI · shared styles
+   Tailwind Play CDN config is inlined in each HTML for portability.
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background: #0a0a0b;
+  color: #e5e5e5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+::selection {
+  background: rgba(94, 234, 212, 0.3);
+  color: #fff;
+}
+
+/* background grid (fades to transparent) */
+.grid-bg {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 80%);
+}
+
+.glow-top {
+  background: radial-gradient(ellipse 80% 50% at 50% -20%, rgba(94, 234, 212, 0.15), transparent);
+}
+
+/* thin scrollbars */
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+}
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* mockup banner */
+.mockup-banner {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 60;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(94, 234, 212, 0.1);
+  border: 1px solid rgba(94, 234, 212, 0.3);
+  color: #5eead4;
+  font-size: 11px;
+  font-family: "Geist Mono", ui-monospace, monospace;
+  backdrop-filter: blur(8px);
+}
+
+/* doctor status dot */
+.doctor-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+}
+.doctor-ok {
+  background: #4ade80;
+  box-shadow: 0 0 12px rgba(74, 222, 128, 0.6);
+}
+.doctor-warn {
+  background: #fbbf24;
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.5);
+}
+.doctor-bad {
+  background: #f87171;
+  box-shadow: 0 0 12px rgba(248, 113, 113, 0.5);
+}
+.doctor-unknown {
+  background: #52525b;
+}
+
+/* markdown reading surface */
+.prose-dark {
+  color: #e5e5e5;
+  line-height: 1.7;
+  font-size: 15px;
+}
+.prose-dark h1,
+.prose-dark h2,
+.prose-dark h3,
+.prose-dark h4 {
+  font-family: "Geist Mono", ui-monospace, monospace;
+  color: #fff;
+  letter-spacing: -0.01em;
+  margin-top: 1.5em;
+  margin-bottom: 0.5em;
+}
+.prose-dark h1 {
+  font-size: 1.6em;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding-bottom: 0.3em;
+}
+.prose-dark h2 {
+  font-size: 1.3em;
+}
+.prose-dark p {
+  margin: 1em 0;
+}
+.prose-dark a {
+  color: #5eead4;
+  text-decoration: none;
+  border-bottom: 1px dashed rgba(94, 234, 212, 0.4);
+}
+.prose-dark code {
+  font-family: "Geist Mono", ui-monospace, monospace;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+.prose-dark pre {
+  background: #0a0a0b;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 16px;
+  border-radius: 8px;
+  overflow-x: auto;
+  margin: 1em 0;
+}
+.prose-dark pre code {
+  background: transparent;
+  padding: 0;
+}
+.prose-dark blockquote {
+  border-left: 3px solid #5eead4;
+  padding-left: 1em;
+  color: #8a8a92;
+  margin: 1em 0;
+}
+.prose-dark ul,
+.prose-dark ol {
+  padding-left: 1.5em;
+  margin: 1em 0;
+}
+.prose-dark li {
+  margin: 0.3em 0;
+}
+.prose-dark hr {
+  border: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  margin: 2em 0;
+}
+
+/* live log lines coloring */
+.log-line {
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.log-line.muted { color: #52525b; }
+.log-line.dim   { color: #8a8a92; }
+.log-line.ok    { color: #4ade80; }
+.log-line.warn  { color: #fbbf24; }
+.log-line.err   { color: #f87171; }
+.log-line.info  { color: #e5e5e5; }
+.log-line.accent { color: #5eead4; }

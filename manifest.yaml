@@ -1,0 +1,64 @@
+schema_version: "1.0"
+project:
+  id: DCE-001
+  slug: douyin-content-extraction
+  name: 抖音内容提取
+  version: DCE-001-A05
+  package_version: 0.5.0
+  status: usable
+  purpose: 将抖音博主主页中可访问的视频转换为本地 Markdown 逐字稿；支持订阅式自动监控 + AI 摘要
+
+entrypoints:
+  run: python -m dce_001 --url "<博主主页链接>"
+  trial: python -m dce_001 --url "<博主主页链接>" --max-items 5
+  tasks: python -m dce_001 --list-tasks
+  doctor: python -m dce_001 --doctor
+  resume: python -m dce_001 --url "<博主主页链接>" --resume-latest
+  fast: python -m dce_001 --url "<博主主页链接>" --model-size turbo --compute-type int8_float16 --beam-size 1 --no-cpu-fallback
+  add_monitor: python -m dce_001 --add-monitor "<博主主页链接>"
+  remove_monitor: python -m dce_001 --remove-monitor "<博主主页链接>"
+  list_monitors: python -m dce_001 --list-monitors
+  monitor: python -m dce_001 --monitor
+  test: python -m pytest
+
+inputs:
+  required:
+    - 博主主页链接或 sec_uid
+    - 本地 .env 中的 DOUYIN_COOKIE
+  optional:
+    - 视频数量上限
+    - Whisper 模型规格
+    - 输出目录
+    - 本地 .env 中的 DEEPSEEK_API_KEY (监控 AI 摘要需要)
+
+outputs:
+  - output/<creator_sec_uid>/<视频ID>.md
+  - output/<creator_sec_uid>/task_index.md
+  - state/<task_id>.json
+  - state/monitors.json
+  - state/seen_videos.json
+  - logs/dce-001.log
+
+dependencies:
+  external:
+    - Douyin
+    - F2
+    - faster-whisper
+    - OpenCC
+    - DeepSeek API (监控 AI 摘要，可选)
+  local_runtime:
+    - Python 3.9+
+    - FFmpeg/PyAV-compatible audio decoding
+    - GPU 模式通过可选依赖安装 CUDA 12 用户态运行库
+    - 离线模型通过 model.path 或 --model-path 显式指定
+
+boundaries:
+  - 仅处理当前账号和依赖模块能够访问的公开视频
+  - Cookie 过期或平台接口变化会导致内容获取失败
+  - 当前为个人本地命令行工具
+
+knowledge_assets:
+  project_brief: PROJECT.md
+  learnings: LEARNINGS.md
+  reusable_catalog: reusable/README.md
+  latest_test: evidence/latest_test.json

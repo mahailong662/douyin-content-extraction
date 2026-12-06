@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>工作台 · DCE-001</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: { extend: {
+        fontFamily: {
+          sans: ['"Geist"', "system-ui", "sans-serif"],
+          mono: ['"Geist Mono"', '"JetBrains Mono"', "ui-monospace", "monospace"],
+        },
+        colors: {
+          bg: { base: "#0A0A0B", surface: "#111114", raised: "#1A1A1F", hover: "#22222A" },
+          border: { subtle: "rgba(255,255,255,0.06)", DEFAULT: "rgba(255,255,255,0.10)", strong: "rgba(255,255,255,0.16)" },
+          fg: { primary: "#E5E5E5", secondary: "#8A8A92", tertiary: "#52525B", inverse: "#0A0A0B" },
+          accent: { DEFAULT: "#5EEAD4", hover: "#2DD4BF", muted: "rgba(94, 234, 212, 0.12)" },
+          success: "#4ADE80", warning: "#FBBF24", danger: "#F87171",
+        },
+      }},
+    };
+  </script>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body class="bg-bg-base text-fg-primary min-h-screen">
+
+  <main class="relative min-h-screen overflow-hidden">
+    <div class="pointer-events-none absolute inset-0 grid-bg" aria-hidden></div>
+
+    <!-- Nav -->
+    <nav class="sticky top-0 z-50 border-b border-white/[0.06] bg-[#0A0A0B]/70 backdrop-blur-md">
+      <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
+        <a href="/" class="group flex items-center gap-3">
+          <div class="grid h-8 w-8 place-items-center rounded-md border border-white/10 bg-[#111114]"><span class="font-mono text-[13px] font-semibold text-accent">D</span></div>
+          <div class="flex items-baseline gap-2">
+            <span class="font-mono text-sm font-semibold tracking-tight text-fg-primary">DCE-001</span>
+            <span class="font-mono text-[11px] text-fg-tertiary">/ app</span>
+          </div>
+        </a>
+        <div class="flex items-center gap-2">
+          <span id="doctor-status" class="doctor-dot doctor-unknown" title="环境检查中..."></span>
+          <span class="hidden font-mono text-[11px] text-fg-tertiary sm:inline">doctor</span>
+          <a href="/monitor" class="inline-flex h-9 items-center gap-1.5 rounded-md border border-accent/30 bg-accent-muted px-3 text-sm text-accent transition-colors hover:border-accent/50">
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            监控
+          </a>
+          <a href="/" class="inline-flex h-9 items-center gap-1.5 rounded-md border border-white/10 bg-[#111114] px-3 text-sm text-fg-primary transition-colors hover:border-white/20">
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            返回
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="mx-auto max-w-7xl px-6 py-10">
+      <!-- Top: input card -->
+      <section class="rounded-xl border border-white/10 bg-[#111114] p-6 sm:p-8">
+        <div class="mb-2 font-mono text-xs uppercase tracking-widest text-accent">new extraction</div>
+        <h1 class="text-2xl font-semibold tracking-tight">开始一次提取</h1>
+        <p class="mt-1 text-sm text-fg-secondary">粘贴一个抖音博主主页链接,选数量,点开始。运行状态在下方实时显示。</p>
+
+        <div class="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <div class="lg:col-span-8">
+            <label class="font-mono text-[11px] uppercase tracking-widest text-fg-tertiary" for="url">主页链接 / sec_uid</label>
+            <input
+              id="url"
+              type="text"
+              placeholder="https://www.douyin.com/user/MS4wLjABAAAA... 或 sec_uid"
+              class="mt-1 w-full rounded-md border border-white/10 bg-[#0A0A0B] px-3 py-2.5 font-mono text-sm text-fg-primary placeholder-fg-tertiary focus:border-accent/60 focus:outline-none focus:ring-1 focus:ring-accent/40"
+            />
+          </div>
+          <div class="lg:col-span-4">
+            <label class="font-mono text-[11px] uppercase tracking-widest text-fg-tertiary">视频数量</label>
+            <div class="mt-1 flex flex-wrap items-center gap-1.5" id="count-pills">
+              <!-- filled by JS -->
+            </div>
+            <input
+              id="count-custom"
+              type="number"
+              min="1"
+              placeholder="自定义 N"
+              class="mt-2 w-32 rounded-md border border-white/10 bg-[#0A0A0B] px-3 py-1.5 font-mono text-sm text-fg-primary placeholder-fg-tertiary focus:border-accent/60 focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+          <button id="btn-start" class="group inline-flex h-11 items-center gap-2 rounded-md bg-accent px-5 text-sm font-semibold text-[#0A0A0B] transition-all hover:bg-accent-hover hover:shadow-[0_0_24px_-6px_rgba(94,234,212,0.5)] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-accent disabled:hover:shadow-none">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <span id="btn-start-label">开始提取</span>
+          </button>
+          <button id="btn-stop" disabled class="inline-flex h-11 items-center gap-2 rounded-md border border-white/10 bg-[#1A1A1F] px-4 text-sm text-fg-secondary transition-colors hover:border-danger/40 hover:text-danger disabled:cursor-not-allowed disabled:opacity-30">
+            停止
+          </button>
+          <span id="run-hint" class="font-mono text-[11px] text-fg-tertiary"></span>
+        </div>
+      </section>
+
+      <!-- Middle: live log -->
+      <section class="mt-6 rounded-xl border border-white/10 bg-[#111114] p-6 sm:p-8">
+        <div class="mb-4 flex items-center justify-between">
+          <div>
+            <div class="font-mono text-xs uppercase tracking-widest text-accent">live log</div>
+            <h2 class="text-lg font-semibold tracking-tight">实时进度</h2>
+          </div>
+          <div id="run-status" class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#0A0A0B] px-3 py-1 font-mono text-[11px] text-fg-tertiary">
+            <span class="h-1.5 w-1.5 rounded-full bg-fg-tertiary"></span>
+            <span>idle</span>
+          </div>
+        </div>
+
+        <!-- Progress bar (hidden when idle) -->
+        <div id="progress-section" class="mb-4 hidden">
+          <div class="flex items-center justify-between font-mono text-[11px]">
+            <span class="text-fg-tertiary">已处理</span>
+            <span id="progress-text" class="text-fg-primary">0 / 0</span>
+          </div>
+          <div class="mt-1.5 h-2 overflow-hidden rounded-full bg-[#0A0A0B]">
+            <div id="progress-bar" class="h-full rounded-full bg-gradient-to-r from-accent/60 to-accent transition-all" style="width: 0%"></div>
+          </div>
+          <div class="mt-1.5 flex items-center justify-between font-mono text-[11px] text-fg-tertiary">
+            <span id="progress-elapsed">00:00</span>
+            <span id="progress-percent">0%</span>
+          </div>
+        </div>
+
+        <div id="log" class="scrollbar-thin h-72 overflow-y-auto rounded-md border border-white/[0.06] bg-[#0A0A0B] p-4 scroll-pb-4">
+          <div class="font-mono text-[12px] text-fg-tertiary">// 等待开始...</div>
+        </div>
+      </section>
+
+      <!-- Bottom: tasks + output -->
+      <section class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <!-- Tasks -->
+        <div class="rounded-xl border border-white/10 bg-[#111114] p-6">
+          <div class="mb-4 flex items-center justify-between">
+            <div>
+              <div class="font-mono text-xs uppercase tracking-widest text-accent">tasks</div>
+              <h2 class="text-lg font-semibold tracking-tight">历史任务</h2>
+            </div>
+            <button id="btn-refresh" class="inline-flex h-8 items-center gap-1.5 rounded-md border border-white/10 bg-[#0A0A0B] px-3 text-xs text-fg-secondary transition-colors hover:text-fg-primary">
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5"/></svg>
+              刷新
+            </button>
+          </div>
+          <ul id="task-list" class="space-y-2">
+            <li class="rounded-md border border-dashed border-white/10 bg-[#0A0A0B] p-4 text-center text-sm text-fg-tertiary">加载中...</li>
+          </ul>
+        </div>
+        <!-- Output files -->
+        <div class="rounded-xl border border-white/10 bg-[#111114] p-6">
+          <div class="mb-4 flex items-center justify-between">
+            <div>
+              <div class="font-mono text-xs uppercase tracking-widest text-accent">output</div>
+              <h2 class="text-lg font-semibold tracking-tight">生成的 Markdown</h2>
+            </div>
+            <button id="btn-refresh-out" class="inline-flex h-8 items-center gap-1.5 rounded-md border border-white/10 bg-[#0A0A0B] px-3 text-xs text-fg-secondary transition-colors hover:text-fg-primary">
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5"/></svg>
+              刷新
+            </button>
+          </div>
+          <ul id="output-list" class="space-y-2">
+            <li class="rounded-md border border-dashed border-white/10 bg-[#0A0A0B] p-4 text-center text-sm text-fg-tertiary">加载中...</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/app.js"></script>
+  <script>
+    (function () {
+      const { $, $$, api, subscribeSSE, refreshDoctor, toast, classifyLogLine, esc } = window.DCE;
+
+      // ---------- count pills ----------
+      const STORAGE_KEY = "dce.countPreset";
+      const presets = [
+        { v: 5, label: "5" },
+        { v: 10, label: "10" },
+        { v: 50, label: "50" },
+        { v: 100, label: "100" },
+        { v: 0, label: "全部" },
+      ];
+      // Track current selection in a JS variable (don't rely on a CSS class).
+      let currentPreset = localStorage.getItem(STORAGE_KEY) || "5";
+      function getCount() {
+        const custom = parseInt($("#count-custom").value, 10);
+        if (Number.isFinite(custom) && custom > 0) return custom;
+        return currentPreset === "0" ? 0 : parseInt(currentPreset, 10);
+      }
+      function setCountPreset(v) {
+        currentPreset = String(v);
+        localStorage.setItem(STORAGE_KEY, currentPreset);
+        $$("#count-pills button").forEach((b) => {
+          const isActive = b.dataset.v === currentPreset;
+          b.className = [
+            "h-9 rounded-md border px-3 text-sm transition-all",
+            isActive
+              ? "border-accent/60 bg-accent-muted text-accent"
+              : "border-white/10 bg-[#0A0A0B] text-fg-secondary hover:border-white/20 hover:text-fg-primary",
+          ].join(" ");
+        });
+        if (currentPreset !== "0") $("#count-custom").value = "";
+      }
+      (function () {
+        const host = $("#count-pills");
+        // currentPreset already initialised above
+        presets.forEach((p, i) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.dataset.v = String(p.v);
+          btn.textContent = p.label;
+          const isActive = String(p.v) === currentPreset;
+          btn.className = [
+            "h-9 rounded-md border px-3 text-sm transition-all",
+            isActive
+              ? "border-accent/60 bg-accent-muted text-accent"
+              : "border-white/10 bg-[#0A0A0B] text-fg-secondary hover:border-white/20 hover:text-fg-primary",
+            (i === 2) ? "ml-1" : "", // visual separator after 10
+          ].join(" ");
+          btn.onclick = () => { setCountPreset(btn.dataset.v); };
+          host.appendChild(btn);
+        });
+      })();
+
+      // ---------- run state ----------
+      let currentTaskId = null;
+      let currentEs = null;
+      let progressTimer = null;
+      let runStartedAt = 0;
+      let runMaxItems = 0;
+      let elapsedTimer = null;
+
+      function fmtElapsed(ms) {
+        const s = Math.floor(ms / 1000);
+        const mm = String(Math.floor(s / 60)).padStart(2, "0");
+        const ss = String(s % 60).padStart(2, "0");
+        return `${mm}:${ss}`;
+      }
+      function setRunState(s, label) {
+        const dot = $("#run-status");
+        const cls = {
+          idle:    "h-1.5 w-1.5 rounded-full bg-fg-tertiary",
+          running: "h-1.5 w-1.5 rounded-full bg-accent animate-pulse",
+          ok:      "h-1.5 w-1.5 rounded-full bg-success",
+          err:     "h-1.5 w-1.5 rounded-full bg-danger",
+        }[s];
+        dot.className = "inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#0A0A0B] px-3 py-1 font-mono text-[11px] text-fg-tertiary";
+        dot.innerHTML = `<span class="${cls}"></span><span>${label || s}</span>`;
+      }
+      function setButtons(running) {
+        $("#btn-start").disabled = running;
+        $("#btn-stop").disabled = !running;
+        $("#btn-start-label").textContent = running ? "运行中..." : "开始提取";
+      }
+      function showProgress() {
+        $("#progress-section").classList.remove("hidden");
+      }
+      function hideProgress() {
+        $("#progress-section").classList.add("hidden");
+        if (progressTimer) { clearInterval(progressTimer); progressTimer = null; }
+        if (elapsedTimer) { clearInterval(elapsedTimer); elapsedTimer = null; }
+      }
+      function setProgress(done, total) {
+        const denom = total > 0 ? total : runMaxItems || 1;
+        const pct = Math.min(100, Math.round((done / denom) * 100));
+        $("#progress-text").textContent = `${done} / ${total || runMaxItems || "?"}`;
+        $("#progress-bar").style.width = `${pct}%`;
+        $("#progress-percent").textContent = `${pct}%`;
+      }
+      function tickElapsed() {
+        $("#progress-elapsed").textContent = fmtElapsed(Date.now() - runStartedAt);
+      }
+      function startProgressPolling(dceStartedAtIso) {
+        const startedMs = dceStartedAtIso ? Date.parse(dceStartedAtIso) : Date.now();
+        // initialise elapsed
+        tickElapsed();
+        elapsedTimer = setInterval(tickElapsed, 1000);
+        // poll every 4s
+        progressTimer = setInterval(async () => {
+          try {
+            const tasks = await api("/api/tasks");
+            // newest task whose started_at >= when we clicked start
+            const mine = tasks.find((t) => {
+              const ts = Date.parse(t.created_at || "");
+              return ts && ts >= startedMs - 1500;
+            });
+            if (mine) {
+              const done = (mine.done || 0) + (mine.failed || 0) + (mine.skipped || 0);
+              setProgress(done, mine.total || 0);
+            }
+          } catch (_) { /* silent */ }
+        }, 4000);
+      }
+      function appendLog(text) {
+        const host = $("#log");
+        // drop the placeholder
+        if (host.children.length === 1 && host.firstElementChild.textContent.startsWith("//")) {
+          host.innerHTML = "";
+        }
+        const line = document.createElement("div");
+        const cls = classifyLogLine(text);
+        line.className = `log-line ${cls}`;
+        line.textContent = text;
+        host.appendChild(line);
+        // cap
+        while (host.children.length > 800) host.removeChild(host.firstChild);
+        // auto-scroll if at bottom
+        const nearBottom = host.scrollHeight - host.scrollTop - host.clientHeight < 60;
+        if (nearBottom) host.scrollTop = host.scrollHeight;
+      }
+
+      // ---------- start / stop ----------
+      $("#btn-start").onclick = async () => {
+        const url = $("#url").value.trim();
+        if (!url) { toast("请粘贴链接", "err"); return; }
+        const max_items = getCount();
+        $("#log").innerHTML = "";
+        appendLog(`$ dce-001 run --url "${url}"${max_items ? ` --max-items ${max_items}` : ""}`);
+        setRunState("running", "running");
+        setButtons(true);
+        runStartedAt = Date.now();
+        runMaxItems = max_items || 0;
+        showProgress();
+        setProgress(0, runMaxItems);
+        tickElapsed();
+        try {
+          const { task_id, max_items: mi, started_at } = await api("/api/tasks", {
+            method: "POST",
+            body: JSON.stringify({ url, max_items: max_items || 0 }),
+          });
+          currentTaskId = task_id;
+          runMaxItems = mi || runMaxItems;
+          appendLog(`[pid] ${task_id}`);
+          startProgressPolling(started_at ? new Date(started_at * 1000).toISOString() : new Date(runStartedAt).toISOString());
+          currentEs = subscribeSSE(`/api/tasks/${task_id}/stream`, (ev) => {
+            if (ev.type === "log") appendLog(ev.data);
+            if (ev.type === "done") {
+              const info = typeof ev.data === "object" ? ev.data : {};
+              if (info.returncode === 0) {
+                setRunState("ok", `done · rc=0 · ${info.dce_task_id || ""}`);
+                toast("提取完成", "ok");
+              } else {
+                setRunState("err", `failed · rc=${info.returncode}`);
+                toast(`失败 rc=${info.returncode}`, "err");
+              }
+              // final poll once
+              setTimeout(refreshAll, 800);
+              setButtons(false);
+              if (progressTimer) { clearInterval(progressTimer); progressTimer = null; }
+              if (elapsedTimer) { clearInterval(elapsedTimer); elapsedTimer = null; }
+            }
+          });
+        } catch (e) {
+          setRunState("err", e.message);
+          setButtons(false);
+          hideProgress();
+          toast(e.message, "err");
+        }
+      };
+      $("#btn-stop").onclick = () => {
+        if (currentEs) { currentEs.close(); currentEs = null; }
+        setRunState("err", "stopped");
+        setButtons(false);
+        if (progressTimer) { clearInterval(progressTimer); progressTimer = null; }
+        if (elapsedTimer) { clearInterval(elapsedTimer); elapsedTimer = null; }
+        toast("已停止订阅(后端进程仍在运行,如需终止请手动 kill)", "info");
+      };
+
+      // ---------- lists ----------
+      async function refreshTasks() {
+        const host = $("#task-list");
+        try {
+          const items = await api("/api/tasks");
+          if (!items.length) {
+            host.innerHTML = `<li class="rounded-md border border-dashed border-white/10 bg-[#0A0A0B] p-4 text-center text-sm text-fg-tertiary">暂无任务</li>`;
+            return;
+          }
+          host.innerHTML = items.slice(0, 12).map((t) => {
+            const statusCls = t.status === "done" ? "text-success" : t.status === "failed" ? "text-danger" : "text-accent";
+            const id = DCE.esc(t.task_id);
+            return `<li class="rounded-md border border-white/[0.06] bg-[#0A0A0B] p-3 transition-colors hover:border-white/10">
+              <div class="flex items-center justify-between gap-3">
+                <div class="min-w-0 flex-1">
+                  <div class="truncate font-mono text-[12px] text-fg-primary">${id}</div>
+                  <div class="mt-0.5 flex items-center gap-3 text-[11px] text-fg-tertiary">
+                    <span>${t.creator_sec_uid ? "sec: " + DCE.esc(t.creator_sec_uid.slice(0, 12)) + "..." : ""}</span>
+                    <span>${t.done}/${t.total}</span>
+                    <span class="${statusCls}">${DCE.esc(t.status)}</span>
+                  </div>
+                </div>
+                <a href="/task.html?id=${encodeURIComponent(id)}" class="rounded-md border border-white/10 bg-[#1A1A1F] px-2.5 py-1 text-[11px] text-fg-secondary transition-colors hover:border-white/20 hover:text-fg-primary">查看</a>
+              </div>
+            </li>`;
+          }).join("");
+        } catch (e) {
+          host.innerHTML = `<li class="rounded-md border border-danger/40 bg-danger/5 p-3 text-sm text-danger">加载失败: ${DCE.esc(e.message)}</li>`;
+        }
+      }
+      async function refreshOutput() {
+        const host = $("#output-list");
+        try {
+          const items = await api("/api/output");
+          if (!items.length) {
+            host.innerHTML = `<li class="rounded-md border border-dashed border-white/10 bg-[#0A0A0B] p-4 text-center text-sm text-fg-tertiary">暂无 Markdown</li>`;
+            return;
+          }
+          host.innerHTML = items.slice(0, 20).map((it) => {
+            const sec = encodeURIComponent(it.sec_uid || "");
+            const mid = encodeURIComponent(it.media_id + ".md");
+            return `<li class="rounded-md border border-white/[0.06] bg-[#0A0A0B] p-3 transition-colors hover:border-white/10">
+              <div class="flex items-center justify-between gap-3">
+                <div class="min-w-0 flex-1">
+                  <div class="truncate text-sm text-fg-primary">${DCE.esc(it.title || it.path)}</div>
+                  <div class="mt-0.5 truncate font-mono text-[11px] text-fg-tertiary">${DCE.esc(it.path)} · ${DCE.fmtSize(it.size)}</div>
+                </div>
+                <a href="/task.html?sec_uid=${sec}&media_id=${mid}" class="rounded-md border border-white/10 bg-[#1A1A1F] px-2.5 py-1 text-[11px] text-fg-secondary transition-colors hover:border-white/20 hover:text-fg-primary">阅读</a>
+              </div>
+            </li>`;
+          }).join("");
+        } catch (e) {
+          host.innerHTML = `<li class="rounded-md border border-danger/40 bg-danger/5 p-3 text-sm text-danger">加载失败: ${DCE.esc(e.message)}</li>`;
+        }
+      }
+      function refreshAll() { refreshTasks(); refreshOutput(); }
+
+      $("#btn-refresh").onclick = refreshTasks;
+      $("#btn-refresh-out").onclick = refreshOutput;
+
+      // doctor status
+      refreshDoctor();
+      setInterval(refreshDoctor, 30000);
+      refreshAll();
+    })();
+  </script>
+</body>
+</html>
